@@ -141,11 +141,18 @@ After connecting the Git repository, deploy the current `main` branch from the
 Vercel dashboard. Each later push to the configured production branch will
 trigger another deployment.
 
+Public Milestone 1 deployment:
+
+```text
+https://cs-6460-project.vercel.app/
+```
+
 ## Current status
 
-Milestone 1 implements one complete, locally verified debugging interaction and
-the React/FastAPI connection. The public Vercel URL must still be deployed and
-verified before the milestone can be marked fully complete.
+Milestone 1 implements one complete debugging interaction and the React/FastAPI
+connection. The local application and public Vercel frontend/API have been
+verified. A final manual browser walkthrough and console check remain before the
+milestone can be marked fully complete.
 
 Milestone 2 will add the three-question pre-assessment, four instructional
 challenges with decreasing scaffolding, three-question post-assessment, scoring,

@@ -27,9 +27,19 @@ Verification date: October 15, 2026
 - [x] The project models the six stages needed by the final learner flow.
 - [x] No database, authentication, AI generation, or arbitrary code execution is present.
 - [x] Local setup, testing, and deployment instructions are documented.
-- [ ] A public Vercel deployment exists.
+- [x] A public Vercel deployment exists at
+      `https://cs-6460-project.vercel.app/`.
 - [ ] The deployed interaction has been completed in a fresh browser session.
 - [ ] The deployed browser console has been checked for critical errors.
+
+## Verified production checks
+
+- [x] Public frontend returns HTTP 200.
+- [x] `/api/health` returns `status: ok`.
+- [x] `/api/challenges/1` returns learner-safe content.
+- [x] Incorrect evaluation returns targeted feedback without the explanation.
+- [x] Correct evaluation returns the runtime category and final explanation.
+- [x] A missing challenge returns HTTP 404.
 
 ## Production verification still required
 

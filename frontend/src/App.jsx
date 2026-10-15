@@ -327,7 +327,6 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <span>Milestone 1</span>
         <span>Learn by tracing, testing, and revising.</span>
       </footer>
     </div>

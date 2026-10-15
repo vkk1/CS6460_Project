@@ -29,8 +29,8 @@ Verification date: October 15, 2026
 - [x] Local setup, testing, and deployment instructions are documented.
 - [x] A public Vercel deployment exists at
       `https://cs-6460-project.vercel.app/`.
-- [ ] The deployed interaction has been completed in a fresh browser session.
-- [ ] The deployed browser console has been checked for critical errors.
+- [x] The deployed interaction has been completed in a fresh browser session.
+- [x] The deployed browser console has been checked for critical errors.
 
 ## Verified production checks
 

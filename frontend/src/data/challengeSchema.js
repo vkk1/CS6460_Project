@@ -12,13 +12,11 @@
  * @typedef {Object} DebuggingChallenge
  * @property {number} id
  * @property {string} title
- * @property {ErrorCategory} category
  * @property {string} code
  * @property {string} prompt
  * @property {AnswerChoice[]} choices
  * @property {string[]} hints
- * @property {string} explanation
- * @property {number} scaffoldLevel - 1 is least support; 4 is most support.
+ * @property {number} scaffold_level - 1 is least support; 4 is most support.
  */
 
 export const LEARNING_STAGES = Object.freeze([
@@ -29,3 +27,11 @@ export const LEARNING_STAGES = Object.freeze([
   "results",
   "reflection",
 ]);
+
+export const PROTOTYPE_STAGES = Object.freeze({
+  WELCOME: "welcome",
+  LOADING: "loading",
+  INSTRUCTION: "instruction",
+  ERROR: "error",
+  COMPLETE: "complete",
+});

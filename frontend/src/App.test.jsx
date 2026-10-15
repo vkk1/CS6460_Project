@@ -76,6 +76,19 @@ describe("DebugLab milestone flow", () => {
     );
   });
 
+  it("returns to the welcome screen when the DebugLab brand is clicked", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /start debugging/i }));
+    expect(await screen.findByRole("heading", { name: challenge.title })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: /debuglab home/i }));
+
+    expect(screen.getByRole("heading", { name: /learn to read/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: challenge.title })).not.toBeInTheDocument();
+  });
+
   it("supports validation, hints, retry, explanation, and completion", async () => {
     const user = userEvent.setup();
     render(<App />);

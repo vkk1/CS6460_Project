@@ -305,7 +305,12 @@ function App() {
   return (
     <div className="site-frame">
       <header className="site-header">
-        <a className="brand" href="#main-content" aria-label="DebugLab home">
+        <a
+          className="brand"
+          href="#main-content"
+          aria-label="DebugLab home"
+          onClick={returnToWelcome}
+        >
           <span className="brand-mark" aria-hidden="true">&gt;_</span>
           <span>DebugLab</span>
         </a>

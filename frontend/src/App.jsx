@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useReducer, useState } from "react";
 import { PROTOTYPE_STAGES } from "./data/challengeSchema.js";
 import { evaluateChallenge, fetchChallenge } from "./services/api.js";
+import {
+  createInitialSessionState,
+  SESSION_ACTIONS,
+  sessionReducer,
+} from "./state/sessionReducer.js";
 
 const CHALLENGE_ID = 1;
 
@@ -271,34 +276,39 @@ function Completion({ summary, onRestart }) {
 }
 
 function App() {
-  const [stage, setStage] = useState(PROTOTYPE_STAGES.WELCOME);
-  const [challenge, setChallenge] = useState(null);
-  const [loadError, setLoadError] = useState("");
-  const [summary, setSummary] = useState({ attempts: 0, hintsUsed: 0 });
+  const [session, dispatch] = useReducer(
+    sessionReducer,
+    undefined,
+    createInitialSessionState,
+  );
+  const { stage } = session;
+  const challenge = session.content.prototypeChallenge;
+  const loadError = session.request.error;
+  const summary = session.prototypeSummary;
 
   async function loadChallenge() {
-    setStage(PROTOTYPE_STAGES.LOADING);
-    setLoadError("");
+    dispatch({ type: SESSION_ACTIONS.REQUEST_STARTED });
 
     try {
       const nextChallenge = await fetchChallenge(CHALLENGE_ID);
-      setChallenge(nextChallenge);
-      setStage(PROTOTYPE_STAGES.INSTRUCTION);
+      dispatch({
+        type: SESSION_ACTIONS.PROTOTYPE_CHALLENGE_LOADED,
+        challenge: nextChallenge,
+      });
     } catch (error) {
-      setLoadError(error.message || "Make sure the DebugLab API is running, then try again.");
-      setStage(PROTOTYPE_STAGES.ERROR);
+      dispatch({
+        type: SESSION_ACTIONS.REQUEST_FAILED,
+        error: error.message || "Make sure the DebugLab API is running, then try again.",
+      });
     }
   }
 
   function returnToWelcome() {
-    setChallenge(null);
-    setLoadError("");
-    setStage(PROTOTYPE_STAGES.WELCOME);
+    dispatch({ type: SESSION_ACTIONS.RETURN_TO_WELCOME });
   }
 
   function finishPrototype(nextSummary) {
-    setSummary(nextSummary);
-    setStage(PROTOTYPE_STAGES.COMPLETE);
+    dispatch({ type: SESSION_ACTIONS.PROTOTYPE_COMPLETED, summary: nextSummary });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 

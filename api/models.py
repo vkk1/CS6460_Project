@@ -239,6 +239,60 @@ class InstructionalChallenge(BaseModel):
         return self
 
 
+class LearnerInstructionalChallenge(BaseModel):
+    """Instructional content with answer keys and feedback rules removed."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: int = Field(gt=0)
+    title: str = Field(min_length=1)
+    code: str = Field(min_length=1)
+    trace_prompt: str = Field(min_length=1)
+    components: tuple[LearnerResponseComponent, ...] = Field(
+        min_length=1,
+        max_length=3,
+    )
+    hints: tuple[str, ...] = Field(default=(), max_length=2)
+    support_level: SupportLevel
+    scaffold_level: int = Field(ge=1, le=4)
+
+
+class InstructionalSubmission(BaseModel):
+    """A learner's complete response to one instructional challenge."""
+
+    model_config = ConfigDict(frozen=True)
+
+    answers: tuple[ComponentAnswer, ...] = Field(min_length=1, max_length=3)
+
+    @model_validator(mode="after")
+    def dimensions_must_be_unique(self) -> "InstructionalSubmission":
+        dimensions = [answer.dimension for answer in self.answers]
+        if len(dimensions) != len(set(dimensions)):
+            raise ValueError("instructional response dimensions must be unique")
+        return self
+
+
+class ComponentEvaluation(BaseModel):
+    """Correctness and guidance for one instructional response component."""
+
+    model_config = ConfigDict(frozen=True)
+
+    dimension: ResponseDimension
+    correct: bool
+    feedback: str = Field(min_length=1)
+
+
+class InstructionalEvaluation(BaseModel):
+    """Retry guidance, or the final explanation when every component is correct."""
+
+    model_config = ConfigDict(frozen=True)
+
+    correct: bool
+    components: tuple[ComponentEvaluation, ...] = Field(min_length=1, max_length=3)
+    explanation: str | None = None
+    category: ErrorCategory | None = None
+
+
 class ChallengeFeedback(BaseModel):
     """Predetermined feedback for a particular incorrect response."""
 

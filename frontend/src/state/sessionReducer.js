@@ -1,11 +1,7 @@
-import { PROTOTYPE_STAGES } from "../data/challengeSchema.js";
-
 export const SESSION_ACTIONS = Object.freeze({
   STAGE_CHANGED: "stage-changed",
   REQUEST_STARTED: "request-started",
   REQUEST_FAILED: "request-failed",
-  PROTOTYPE_CHALLENGE_LOADED: "prototype-challenge-loaded",
-  PROTOTYPE_COMPLETED: "prototype-completed",
   ASSESSMENT_LOADED: "assessment-loaded",
   ASSESSMENT_ANSWER_SAVED: "assessment-answer-saved",
   ASSESSMENT_COMPLETED: "assessment-completed",
@@ -21,6 +17,8 @@ export const SESSION_ACTIONS = Object.freeze({
 
 export const SESSION_STAGES = Object.freeze({
   WELCOME: "welcome",
+  LOADING: "loading",
+  ERROR: "error",
   PRE_ASSESSMENT: "pre-assessment",
   INSTRUCTION: "instruction",
   POST_ASSESSMENT: "post-assessment",
@@ -44,13 +42,13 @@ const ALLOWED_STAGE_TRANSITIONS = Object.freeze({
 
 export function createInitialSessionState() {
   return {
-    stage: PROTOTYPE_STAGES.WELCOME,
+    stage: SESSION_STAGES.WELCOME,
     request: {
       status: "idle",
       error: "",
+      target: null,
     },
     content: {
-      prototypeChallenge: null,
       assessments: {
         pre: [],
         post: [],
@@ -76,10 +74,6 @@ export function createInitialSessionState() {
       completedChallengeIds: [],
     },
     reflection: "",
-    prototypeSummary: {
-      attempts: 0,
-      hintsUsed: 0,
-    },
   };
 }
 
@@ -94,46 +88,32 @@ export function sessionReducer(state, action) {
         ? {
             ...state,
             stage: action.stage,
-            request: { status: "idle", error: "" },
+            request: { status: "idle", error: "", target: null },
           }
         : state;
 
     case SESSION_ACTIONS.REQUEST_STARTED:
       return {
         ...state,
-        stage: PROTOTYPE_STAGES.LOADING,
-        request: { status: "loading", error: "" },
+        stage: SESSION_STAGES.LOADING,
+        request: { status: "loading", error: "", target: action.target || null },
       };
 
     case SESSION_ACTIONS.REQUEST_FAILED:
       return {
         ...state,
-        stage: PROTOTYPE_STAGES.ERROR,
-        request: { status: "error", error: action.error },
-      };
-
-    case SESSION_ACTIONS.PROTOTYPE_CHALLENGE_LOADED:
-      return {
-        ...state,
-        stage: PROTOTYPE_STAGES.INSTRUCTION,
-        request: { status: "idle", error: "" },
-        content: {
-          ...state.content,
-          prototypeChallenge: action.challenge,
-        },
-      };
-
-    case SESSION_ACTIONS.PROTOTYPE_COMPLETED:
-      return {
-        ...state,
-        stage: PROTOTYPE_STAGES.COMPLETE,
-        prototypeSummary: action.summary,
+        stage: SESSION_STAGES.ERROR,
+        request: { status: "error", error: action.error, target: state.request.target },
       };
 
     case SESSION_ACTIONS.ASSESSMENT_LOADED:
       return {
         ...state,
-        request: { status: "idle", error: "" },
+        stage:
+          action.phase === "pre"
+            ? SESSION_STAGES.PRE_ASSESSMENT
+            : SESSION_STAGES.POST_ASSESSMENT,
+        request: { status: "idle", error: "", target: null },
         content: {
           ...state.content,
           assessments: updateNestedRecord(
@@ -142,6 +122,7 @@ export function sessionReducer(state, action) {
             action.questions,
           ),
         },
+        itemIndex: updateNestedRecord(state.itemIndex, action.phase, 0),
       };
 
     case SESSION_ACTIONS.ASSESSMENT_ANSWER_SAVED: {
@@ -164,6 +145,8 @@ export function sessionReducer(state, action) {
     case SESSION_ACTIONS.ASSESSMENT_COMPLETED:
       return {
         ...state,
+        stage: action.nextStage || state.stage,
+        request: { status: "idle", error: "", target: null },
         scores: updateNestedRecord(state.scores, action.phase, action.score),
       };
 
@@ -176,7 +159,8 @@ export function sessionReducer(state, action) {
     case SESSION_ACTIONS.INSTRUCTIONAL_CHALLENGE_LOADED:
       return {
         ...state,
-        request: { status: "idle", error: "" },
+        stage: SESSION_STAGES.INSTRUCTION,
+        request: { status: "idle", error: "", target: null },
         content: {
           ...state.content,
           instructionalChallenges: updateNestedRecord(

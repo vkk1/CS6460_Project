@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { PROTOTYPE_STAGES } from "../data/challengeSchema.js";
 import {
   createInitialSessionState,
   SESSION_ACTIONS,
@@ -11,7 +10,7 @@ describe("sessionReducer", () => {
   it("creates the complete single-session state shape", () => {
     const state = createInitialSessionState();
 
-    expect(state.stage).toBe(PROTOTYPE_STAGES.WELCOME);
+    expect(state.stage).toBe(SESSION_STAGES.WELCOME);
     expect(state.assessmentAnswers).toEqual({ pre: {}, post: {} });
     expect(state.scores).toEqual({ pre: null, post: null });
     expect(state.instruction.completedChallengeIds).toEqual([]);

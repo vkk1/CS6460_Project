@@ -165,6 +165,18 @@ describe("DebugLab milestone 2 learning screens", () => {
     expect(screen.queryByText(/correct|incorrect/i, { selector: ".feedback" })).not.toBeInTheDocument();
   });
 
+  it("uses the brand as a skip link without resetting learner progress", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: /begin pre-assessment/i }));
+    await screen.findByRole("heading", { name: /pre-assessment/i });
+
+    await user.click(screen.getByRole("link", { name: /skip to the current activity/i }));
+
+    expect(screen.getByRole("heading", { name: /pre-assessment/i })).toBeInTheDocument();
+    expect(screen.getByText(/Question 1 of 3/i)).toBeInTheDocument();
+  });
+
   it("provides instructional hints, targeted retry feedback, and correction explanations", async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -202,7 +214,18 @@ describe("DebugLab milestone 2 learning screens", () => {
     expect(screen.queryByRole("button", { name: /hint/i })).not.toBeInTheDocument();
 
     await completeAssessment(user, "post");
-    expect(await screen.findByRole("heading", { name: /completed every debugging problem/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /see what changed/i })).toBeInTheDocument();
+    expect(screen.getByText("+4")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /continue to reflection/i }));
+    expect(screen.getByRole("heading", { name: /reflect on your debugging process/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /finish debuglab/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Write a short reflection");
+
+    await user.type(screen.getByRole("textbox"), "Tracing values one step at a time.");
+    await user.click(screen.getByRole("button", { name: /finish debuglab/i }));
+    expect(screen.getByRole("heading", { name: /finished the debugging lab/i })).toBeInTheDocument();
   });
 
   it("shows a recoverable error when the first request fails", async () => {

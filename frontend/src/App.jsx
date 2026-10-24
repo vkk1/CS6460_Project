@@ -1,6 +1,8 @@
 import { useReducer } from "react";
 import AssessmentScreen from "./components/AssessmentScreen.jsx";
 import InstructionalChallengeScreen from "./components/InstructionalChallengeScreen.jsx";
+import ReflectionScreen from "./components/ReflectionScreen.jsx";
+import ResultsScreen from "./components/ResultsScreen.jsx";
 import {
   evaluateAssessment,
   evaluateInstructionalChallenge,
@@ -21,20 +23,34 @@ const PROGRESS_STAGES = [
   [SESSION_STAGES.PRE_ASSESSMENT, "Pre-check"],
   [SESSION_STAGES.INSTRUCTION, "Practice"],
   [SESSION_STAGES.POST_ASSESSMENT, "Post-check"],
-  [SESSION_STAGES.RESULTS, "Finish"],
+  [SESSION_STAGES.RESULTS, "Results"],
+  [SESSION_STAGES.REFLECTION, "Reflect"],
 ];
 
-function Progress({ stage }) {
-  const currentIndex = Math.max(
-    0,
-    PROGRESS_STAGES.findIndex(([stageName]) => stageName === stage),
-  );
+function currentProgressStage(session) {
+  if (![SESSION_STAGES.LOADING, SESSION_STAGES.ERROR].includes(session.stage)) {
+    return session.stage;
+  }
+
+  const target = session.request.target;
+  if (target?.kind === "instruction-load") return SESSION_STAGES.INSTRUCTION;
+  if (target?.phase === "post") return SESSION_STAGES.POST_ASSESSMENT;
+  if (target?.phase === "pre") return SESSION_STAGES.PRE_ASSESSMENT;
+  return SESSION_STAGES.WELCOME;
+}
+
+function Progress({ session }) {
+  const activeStage = currentProgressStage(session);
+  const isComplete = activeStage === SESSION_STAGES.COMPLETE;
+  const foundIndex = PROGRESS_STAGES.findIndex(([stageName]) => stageName === activeStage);
+  const currentIndex = isComplete ? PROGRESS_STAGES.length : Math.max(0, foundIndex);
 
   return (
     <nav className="progress" aria-label="Learning experience progress">
       {PROGRESS_STAGES.map(([stageName, label], index) => (
         <span
           className={index === currentIndex ? "is-current" : index < currentIndex ? "is-done" : ""}
+          aria-current={index === currentIndex ? "step" : undefined}
           key={stageName}
         >
           <span className="progress-number">{index + 1}</span>
@@ -104,15 +120,15 @@ function ErrorPanel({ message, onRetry, onBack }) {
   );
 }
 
-function FlowCheckpoint({ onRestart }) {
+function Completion({ onRestart }) {
   return (
-    <section className="completion-panel" aria-labelledby="checkpoint-title">
+    <section className="completion-panel" aria-labelledby="completion-title">
       <div className="completion-mark" aria-hidden="true">✓</div>
-      <p className="eyebrow">Learning sequence complete</p>
-      <h1 id="checkpoint-title">You completed every debugging problem.</h1>
+      <p className="eyebrow">DebugLab complete</p>
+      <h1 id="completion-title">You finished the debugging lab.</h1>
       <p>
-        Your pre- and post-assessment scores are ready. The detailed results and
-        reflection experience will be added in the next implementation steps.
+        You assessed your starting point, practiced four debugging challenges,
+        applied the strategies to new programs, and reflected on your process.
       </p>
       <button className="button button-secondary" type="button" onClick={onRestart}>
         Restart DebugLab
@@ -244,22 +260,26 @@ function App() {
   const challengeNumber = session.itemIndex.instruction + 1;
   const currentChallenge = session.content.instructionalChallenges[challengeNumber];
 
+  function moveToStage(stage) {
+    dispatch({ type: SESSION_ACTIONS.STAGE_CHANGED, stage });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
     <div className="site-frame">
       <header className="site-header">
         <a
           className="brand"
           href="#main-content"
-          aria-label="Return to DebugLab welcome screen"
-          onClick={() => dispatch({ type: SESSION_ACTIONS.RETURN_TO_WELCOME })}
+          aria-label="DebugLab — skip to the current activity"
         >
           <span className="brand-mark" aria-hidden="true">&gt;_</span>
           <span>DebugLab</span>
         </a>
-        <Progress stage={session.stage} />
+        <Progress session={session} />
       </header>
 
-      <main id="main-content" className="app-shell">
+      <main id="main-content" className="app-shell" tabIndex="-1">
         {session.stage === SESSION_STAGES.WELCOME && <Welcome onStart={() => loadAssessment("pre")} />}
         {session.stage === SESSION_STAGES.LOADING && <LoadingPanel />}
         {session.stage === SESSION_STAGES.ERROR && (
@@ -303,7 +323,21 @@ function App() {
           />
         )}
         {session.stage === SESSION_STAGES.RESULTS && (
-          <FlowCheckpoint onRestart={() => dispatch({ type: SESSION_ACTIONS.SESSION_RESTARTED })} />
+          <ResultsScreen
+            preScore={session.scores.pre}
+            postScore={session.scores.post}
+            onContinue={() => moveToStage(SESSION_STAGES.REFLECTION)}
+          />
+        )}
+        {session.stage === SESSION_STAGES.REFLECTION && (
+          <ReflectionScreen
+            response={session.reflection}
+            onChange={(response) => dispatch({ type: SESSION_ACTIONS.REFLECTION_UPDATED, response })}
+            onComplete={() => moveToStage(SESSION_STAGES.COMPLETE)}
+          />
+        )}
+        {session.stage === SESSION_STAGES.COMPLETE && (
+          <Completion onRestart={() => dispatch({ type: SESSION_ACTIONS.SESSION_RESTARTED })} />
         )}
       </main>
 

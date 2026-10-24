@@ -27,12 +27,13 @@ body {
   background: radial-gradient(circle at 8% 12%, rgb(49 87 213 / 8%), transparent 28rem), #f5f3ee;
 }
 
-button, input { font: inherit; }
-button, a, input { -webkit-tap-highlight-color: transparent; }
+button, input, textarea { font: inherit; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 pre:focus-visible {
   outline: 3px solid #f19a35;
   outline-offset: 3px;
@@ -533,6 +534,125 @@ legend {
   text-align: center;
 }
 
+.results-panel,
+.reflection-panel {
+  width: min(100%, 62rem);
+  margin-inline: auto;
+}
+
+.results-copy,
+.reflection-copy {
+  max-width: 46rem;
+}
+
+.results-copy h1,
+.reflection-copy h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.7rem, 6vw, 4.8rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 2.5rem 0 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgb(255 254 250 / 92%);
+  box-shadow: 0 1.5rem 4rem rgb(33 43 64 / 8%);
+}
+
+.score-grid > div {
+  min-width: 0;
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+}
+
+.score-grid > div + div { border-left: 1px solid var(--line); }
+
+.score-grid dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.score-grid dd {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin: 0.7rem 0 0;
+}
+
+.score-grid dd strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.score-grid dd span { color: var(--muted); font-weight: 700; }
+.score-change { border-top: 4px solid var(--accent); }
+.score-change.is-positive { border-top-color: var(--success); background: var(--success-soft); }
+.score-change.is-negative { border-top-color: #b56a25; background: var(--guidance-soft); }
+.results-actions { margin-top: 1.5rem; }
+
+.reflection-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(24rem, 1.2fr);
+  gap: clamp(2rem, 7vw, 5rem);
+  align-items: start;
+}
+
+.reflection-card {
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgb(255 254 250 / 92%);
+  box-shadow: 0 1.5rem 4rem rgb(33 43 64 / 8%);
+}
+
+.reflection-card label {
+  display: block;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.reflection-card > p:not(.inline-error) {
+  margin: 0.65rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.reflection-card textarea {
+  width: 100%;
+  min-height: 10rem;
+  resize: vertical;
+  padding: 0.9rem 1rem;
+  border: 1px solid #b8bcc6;
+  border-radius: 0.7rem;
+  color: var(--ink);
+  background: #fff;
+  line-height: 1.6;
+}
+
+.reflection-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.4rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.reflection-card .button { width: 100%; margin-top: 0.5rem; }
+
 .center-panel h1,
 .completion-panel h1 { max-width: none; font-size: clamp(2.5rem, 6vw, 4.5rem); }
 
@@ -609,7 +729,7 @@ legend {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 840px) {
-  .welcome-panel, .challenge-grid { grid-template-columns: 1fr; }
+  .welcome-panel, .challenge-grid, .reflection-panel { grid-template-columns: 1fr; }
   .welcome-panel { gap: 2.5rem; }
   .code-card { position: static; }
 }
@@ -631,6 +751,10 @@ legend {
   .session-summary { grid-template-columns: 1fr; }
   .session-summary div + div { border-top: 1px solid var(--line); border-left: 0; }
   .site-footer { align-items: flex-start; flex-direction: column; justify-content: center; }
+  .score-grid { grid-template-columns: 1fr; }
+  .score-grid > div + div { border-top: 1px solid var(--line); border-left: 0; }
+  .score-change { border-top-width: 4px !important; }
+  .results-actions .button { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -47,6 +47,20 @@ The browser-only checks below must therefore remain pending. Automated tests
 exercise these flows, but they are not a substitute for visually inspecting the
 rendered application.
 
+## Production deployment checks
+
+- [x] Public frontend returns HTTP 200.
+- [x] Public HTML loads the same JavaScript and CSS asset hashes produced by the
+      local production build.
+- [x] Public `/api/health` returns `status: ok`.
+- [x] Public pre- and post-assessment endpoints each return three questions.
+- [x] Public Challenge 4 reports minimal support and one hint.
+- [x] A predetermined perfect pre-assessment submission returns `9 / 9`.
+- [x] A correct Challenge 4 submission returns the logical-error category and
+      final explanation.
+
+Production URL: `https://cs-6460-project.vercel.app/`
+
 ## Manual browser script
 
 Run this script at `http://127.0.0.1:5173` when browser control is available:
@@ -79,6 +93,7 @@ Run this script at `http://127.0.0.1:5173` when browser control is available:
 
 ## Current conclusion
 
-The automated suites, production build, and local HTTP/API integration pass.
+The automated suites, production build, local HTTP/API integration, and public
+Vercel frontend/API checks pass.
 Milestone 2 should not be described as manually browser-verified until the
 pending rendered-browser script above is completed.

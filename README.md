@@ -1,31 +1,40 @@
 # DebugLab
 
-DebugLab is a small interactive learning application for undergraduate students
-who know introductory Python and want to improve their debugging skills. The
-Milestone 1 prototype asks the learner to trace one short program, diagnose its
-runtime error, use optional hints, revise an incorrect answer, and review an
-explanation of the correction.
+DebugLab is an interactive learning application that helps undergraduate
+students practice debugging short Python programs. It is designed for learners
+who already understand introductory concepts such as variables, conditionals,
+loops, lists, and functions.
 
 ## Learning objective
 
 Given a short Python program containing a syntax, runtime, or logical error,
-learners should be able to identify the source or type of the error, explain why
-it occurs, and propose an appropriate correction.
+learners should be able to:
 
-## Milestone 1 learner flow
+1. identify the source or type of the error;
+2. explain why the error occurs; and
+3. propose an appropriate correction.
 
-1. Read the welcome and orientation screen.
-2. Start the guided debugging challenge.
-3. Trace the displayed Python program.
-4. Optionally reveal up to two predetermined hints.
-5. Submit a structured diagnosis.
-6. Use targeted feedback to retry an incorrect response.
-7. Review the final explanation after answering correctly.
-8. Reach the completion screen and review attempts and hint usage.
+## Learner experience
 
-The architecture also defines the eventual Welcome, Pre-Assessment,
-Instruction, Post-Assessment, Results, and Reflection stages needed in later
-milestones.
+The complete activity takes approximately 15–20 minutes:
+
+1. **Orientation** explains the activity and learning objective.
+2. **Pre-assessment** presents three debugging problems without hints or
+   correctness feedback.
+3. **Guided practice** presents four instructional challenges with decreasing
+   support, predetermined hints, targeted feedback, and retries.
+4. **Post-assessment** presents three new debugging problems without hints or
+   instructional feedback.
+5. **Results** compares the pre- and post-assessment scores.
+6. **Reflection** asks the learner to identify a useful debugging strategy.
+
+Each assessment problem awards one point for identification, one for
+explanation, and one for correction. The pre- and post-assessments are each
+scored out of nine points.
+
+The four practice challenges cover syntax, runtime, and logical errors. Their
+scaffolding decreases from high support to minimal support, with hint counts of
+2, 2, 1, and 1.
 
 ## Technology
 
@@ -35,20 +44,35 @@ milestones.
 - FastAPI
 - Vercel
 
-The project intentionally has no accounts, authentication, database, AI-generated
-content, third-party APIs, or arbitrary Python execution. All learning content,
-hints, accepted answers, and feedback are predetermined.
+All questions, accepted responses, hints, and feedback are predetermined.
+FastAPI evaluates structured choices but never executes learner-submitted
+Python.
+
+## Project scope
+
+DebugLab intentionally does not include:
+
+- accounts or authentication;
+- a database or persistent learner profiles;
+- AI-generated content or AI grading;
+- arbitrary Python execution;
+- instructor dashboards or analytics; or
+- third-party application APIs.
+
+Session progress remains in React state and resets when the page is refreshed or
+the learner restarts the activity.
 
 ## Repository layout
 
-```text
-api/                    FastAPI application, models, and fixed challenge data
-frontend/               React application and browser tests
-tests/                  FastAPI contract tests
-requirements.txt        Production Python dependencies
-requirements-dev.txt    Local testing dependencies
-vercel.json             Production build, routing, and function configuration
-```
+    api/                    FastAPI routes, models, and fixed learning content
+    frontend/src/components Reusable assessment, challenge, results, and reflection UI
+    frontend/src/state/     Single-session reducer and tests
+    frontend/src/services/  Browser API client
+    tests/                  FastAPI, scoring, content, and contract tests
+    docs/                   Milestone plans and verification records
+    requirements.txt        Production Python dependencies
+    requirements-dev.txt    Local Python test dependencies
+    vercel.json             Production build, routing, and function configuration
 
 ## Local setup
 
@@ -56,105 +80,122 @@ vercel.json             Production build, routing, and function configuration
 
 From the repository root in PowerShell:
 
-```powershell
-py -m venv .venv
-& '.\.venv\Scripts\python.exe' -m pip install -r requirements-dev.txt
-```
+    py -m venv .venv
+    & '.\.venv\Scripts\python.exe' -m pip install -r requirements-dev.txt
+    & '.\.venv\Scripts\python.exe' -m uvicorn api.index:app --host 127.0.0.1 --port 8001
 
-Start FastAPI on the port expected by the Vite proxy:
-
-```powershell
-& '.\.venv\Scripts\python.exe' -m uvicorn api.index:app --host 127.0.0.1 --port 8001
-```
-
-Add `--reload` during development if Windows allows the reload process to bind
-successfully. The API documentation is available at
-`http://127.0.0.1:8001/docs`.
+Add --reload during development if desired. FastAPI documentation is available
+at http://127.0.0.1:8001/docs.
 
 ### Frontend
 
 In a second PowerShell terminal:
 
-```powershell
-cd frontend
-npm ci
-npm run dev
-```
+    cd frontend
+    npm ci
+    npm run dev
 
-Open `http://127.0.0.1:5173`. The Vite development server proxies `/api`
-requests to `http://127.0.0.1:8001`.
+Open http://127.0.0.1:5173. Vite proxies relative /api requests to FastAPI on
+port 8001.
 
-On the original development machine, a user-level PowerShell wrapper shadows
-the system Node installation. If `node --version` reports an obsolete version,
-run npm explicitly with:
+The frontend requires Node.js 20.19 or newer. If a user-level PowerShell wrapper
+shadows the system Node installation, invoke npm explicitly:
 
-```powershell
-& 'C:\Program Files\nodejs\npm.cmd' run dev
-```
+    & 'C:\Program Files\nodejs\npm.cmd' run dev
 
 ## Tests
 
 Run backend tests from the repository root:
 
-```powershell
-& '.\.venv\Scripts\python.exe' -m pytest
-```
+    & '.\.venv\Scripts\python.exe' -m pytest
 
-Run frontend interaction tests:
+Run frontend interaction and state tests:
 
-```powershell
-cd frontend
-npm test
-```
+    cd frontend
+    npm test
 
 Create the production frontend build:
 
-```powershell
-npm run build
-```
+    cd frontend
+    npm run build
+
+The current automated suites cover assessment scoring, learner-safe API
+payloads, error-category coverage, decreasing scaffolding, hints, targeted
+feedback, retries, full-flow navigation, score comparison, reflection,
+duplicate-submit prevention, API recovery, and session restart.
+
+## API
+
+The main Milestone 2 endpoints are:
+
+    GET  /api/health
+    GET  /api/assessments/{phase}
+    POST /api/assessments/{phase}/evaluate
+    GET  /api/instructional-challenges/{challenge_id}
+    POST /api/instructional-challenges/{challenge_id}/evaluate
+
+The original Milestone 1 challenge endpoints remain available for backward
+compatibility.
 
 ## Vercel deployment
 
-The Vercel project must use the repository root, not `frontend/`, because the
-FastAPI function and `requirements.txt` live at the root. `vercel.json` supplies
-the remaining settings:
+The Vercel project must use the repository root because the FastAPI function and
+Python dependencies live outside frontend/. The committed vercel.json
+configures:
 
-- Build command: `cd frontend && npm ci && npm run build`
-- Output directory: `frontend/dist`
-- Framework: Vite
-- Python entry point: `api/index.py`
-- Python version: 3.14 from `.python-version`
+- build command: cd frontend && npm ci && npm run build;
+- output directory: frontend/dist;
+- Vite frontend routing;
+- the api/index.py Python function; and
+- /api/* rewrites to FastAPI.
 
-No environment variables are required for the normal deployment. The React app
-uses relative `/api` URLs, so the frontend and FastAPI function share the same
-Vercel origin.
+No environment variables are required for the same-origin production
+deployment. DEBUGLAB_ALLOWED_ORIGINS is optional and is needed only if a
+frontend on another origin calls the API directly.
 
-`DEBUGLAB_ALLOWED_ORIGINS` is optional. Set it only if a frontend hosted on a
-different domain must call this API directly. Its value would be a comma-separated
-list of complete origins, for example:
+Public project URL:
 
-```text
-https://example.edu,https://preview.example.edu
-```
+    https://cs-6460-project.vercel.app/
 
-After connecting the Git repository, deploy the current `main` branch from the
-Vercel dashboard. Each later push to the configured production branch will
-trigger another deployment.
+The Milestone 2 frontend asset, health endpoint, assessment retrieval and
+scoring, and instructional evaluation endpoints were verified at this URL on
+October 24, 2026.
 
-Public Milestone 1 deployment:
+If the GitHub repository is connected to Vercel, pushing the configured
+production branch triggers deployment. A manual CLI deployment can instead be
+run from the repository root with an authenticated Vercel CLI:
 
-```text
-https://cs-6460-project.vercel.app/
-```
+    vercel --prod
 
-## Current status
+## Milestone 2 status
 
-Milestone 1 implements one complete debugging interaction and the React/FastAPI
-connection. The local application and public Vercel frontend/API have been
-verified. A final manual browser walkthrough and console check remain before the
-milestone can be marked fully complete.
+Milestone 2 is feature complete in the repository:
 
-Milestone 2 will add the three-question pre-assessment, four instructional
-challenges with decreasing scaffolding, three-question post-assessment, scoring,
-results, and reflection. Milestone 3 will focus on beta testing, accessibility,
-responsive behavior, wording, final polish, and deployment verification.
+- three-question pre-assessment and deterministic scoring;
+- four instructional challenges with decreasing scaffolding;
+- syntax, runtime, and logical error coverage;
+- predetermined hints, targeted feedback, and retry behavior;
+- three novel post-assessment questions;
+- pre-score, post-score, and score-change results;
+- reflection and completion screens;
+- clear progress and guarded navigation; and
+- responsive presentation for desktop and mobile widths.
+
+Automated tests, the production build, and local frontend/API integration pass.
+The detailed evidence and pending rendered-browser checklist are recorded in
+[the Milestone 2 verification report](docs/milestone-2-verification.md).
+
+## Remaining Milestone 3 work
+
+Milestone 3 should focus on:
+
+- completing the rendered local and deployed browser walkthroughs;
+- beta testing with another learner;
+- fixing issues found during usability testing;
+- accessibility and keyboard review;
+- wording and content refinement;
+- responsive and visual polish;
+- deployment and console verification; and
+- final documentation cleanup.
+
+No major learner-facing feature should need to be added in Milestone 3.

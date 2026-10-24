@@ -226,9 +226,34 @@ describe("DebugLab milestone 2 learning screens", () => {
     await user.type(screen.getByRole("textbox"), "Tracing values one step at a time.");
     await user.click(screen.getByRole("button", { name: /finish debuglab/i }));
     expect(screen.getByRole("heading", { name: /finished the debugging lab/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /restart debuglab/i }));
+    expect(screen.getByRole("heading", { name: /learn to read/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /begin pre-assessment/i })).toBeInTheDocument();
   });
 
-  it("shows a recoverable error when the first request fails", async () => {
+  it("prevents a duplicate assessment submission", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: /begin pre-assessment/i }));
+    await screen.findByRole("heading", { name: /pre-assessment/i });
+
+    for (let question = 1; question <= 2; question += 1) {
+      await answerCurrentQuestion(user);
+      await user.click(screen.getByRole("button", { name: /next question/i }));
+      await screen.findByText(new RegExp(`Question ${question + 1} of 3`, "i"));
+    }
+    await answerCurrentQuestion(user);
+    await user.dblClick(screen.getByRole("button", { name: /finish pre-assessment/i }));
+    await screen.findByRole("heading", { name: "Instructional challenge 1" });
+
+    const submissions = globalThis.fetch.mock.calls.filter(
+      ([url, options]) => url === "/api/assessments/pre/evaluate" && options?.method === "POST",
+    );
+    expect(submissions).toHaveLength(1);
+  });
+
+  it("recovers when the first API request fails and is retried", async () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     const user = userEvent.setup();
     render(<App />);
@@ -238,5 +263,9 @@ describe("DebugLab milestone 2 learning screens", () => {
     expect(await screen.findByRole("heading", { name: /couldn’t load this step/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /back to welcome/i })).toBeInTheDocument();
+
+    installSuccessfulApiMock();
+    await user.click(screen.getByRole("button", { name: /try again/i }));
+    expect(await screen.findByRole("heading", { name: /pre-assessment/i })).toBeInTheDocument();
   });
 });

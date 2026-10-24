@@ -85,6 +85,47 @@ def test_assessment_scoring_supports_zero_and_nine_points() -> None:
     assert zero.json()["score"] == 0
 
 
+def test_assessment_scoring_awards_partial_credit_by_dimension() -> None:
+    payload = _assessment_payload(AssessmentPhase.PRE, correct=True)
+    payload["responses"][0]["answers"][0]["choice_id"] = "unknown-name"
+    payload["responses"][1]["answers"][1]["choice_id"] = "sum-empty-invalid"
+    payload["responses"][2]["answers"][2]["choice_id"] = "start-total-four"
+
+    response = client.post("/api/assessments/pre/evaluate", json=payload)
+
+    assert response.status_code == 200
+    assert response.json()["score"] == 6
+    assert [item["points"] for item in response.json()["question_scores"]] == [2, 2, 2]
+
+
+def test_assessment_rejects_an_unknown_choice() -> None:
+    payload = _assessment_payload(AssessmentPhase.PRE, correct=True)
+    payload["responses"][0]["answers"][0]["choice_id"] = "not-a-choice"
+
+    response = client.post("/api/assessments/pre/evaluate", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Choice is not valid for pre-1"
+
+
+def test_assessment_rejects_duplicate_or_incomplete_question_sets() -> None:
+    payload = _assessment_payload(AssessmentPhase.PRE, correct=True)
+    payload["responses"][2] = payload["responses"][1]
+
+    duplicate_response = client.post("/api/assessments/pre/evaluate", json=payload)
+
+    assert duplicate_response.status_code == 422
+
+    incomplete_payload = _assessment_payload(AssessmentPhase.PRE, correct=True)
+    incomplete_payload["responses"] = incomplete_payload["responses"][:2]
+    incomplete_response = client.post(
+        "/api/assessments/pre/evaluate",
+        json=incomplete_payload,
+    )
+
+    assert incomplete_response.status_code == 422
+
+
 def test_assessment_rejects_a_phase_mismatch() -> None:
     payload = _assessment_payload(AssessmentPhase.PRE, correct=True)
 
@@ -100,6 +141,20 @@ def test_instructional_sequence_has_decreasing_support() -> None:
     assert [challenge.scaffold_level for challenge in challenges] == [4, 3, 2, 1]
     assert [len(challenge.hints) for challenge in challenges] == [2, 2, 1, 1]
     assert {challenge.category for challenge in challenges} == set(ErrorCategory)
+
+
+def test_every_instructional_distractor_has_targeted_feedback() -> None:
+    for challenge in INSTRUCTIONAL_CHALLENGES.values():
+        feedback_keys = {
+            (item.dimension, item.choice_id) for item in challenge.feedback
+        }
+        expected_keys = {
+            (component.dimension, choice.id)
+            for component in challenge.components
+            for choice in component.choices
+            if choice.id != component.correct_answer
+        }
+        assert feedback_keys == expected_keys
 
 
 def test_instructional_payload_is_learner_safe() -> None:
@@ -139,6 +194,37 @@ def test_correct_instructional_response_returns_final_explanation() -> None:
     assert payload["correct"] is True
     assert payload["category"] == "logical"
     assert "return False" in payload["explanation"]
+
+
+def test_instructional_evaluation_rejects_missing_components_and_bad_choices() -> None:
+    complete_payload = _instructional_payload(4, correct=True)
+    missing_payload = {"answers": complete_payload["answers"][:2]}
+
+    missing_response = client.post(
+        "/api/instructional-challenges/4/evaluate",
+        json=missing_payload,
+    )
+    assert missing_response.status_code == 400
+    assert missing_response.json()["detail"] == (
+        "Submission must answer every component in this challenge"
+    )
+
+    complete_payload["answers"][0]["choice_id"] = "not-a-choice"
+    invalid_response = client.post(
+        "/api/instructional-challenges/4/evaluate",
+        json=complete_payload,
+    )
+    assert invalid_response.status_code == 400
+    assert invalid_response.json()["detail"] == (
+        "Choice is not valid for this instructional challenge"
+    )
+
+
+def test_pre_and_post_programs_are_distinct() -> None:
+    pre_programs = {question.code for question in ASSESSMENTS[AssessmentPhase.PRE]}
+    post_programs = {question.code for question in ASSESSMENTS[AssessmentPhase.POST]}
+
+    assert pre_programs.isdisjoint(post_programs)
 
 
 def test_missing_instructional_challenge_returns_not_found() -> None:

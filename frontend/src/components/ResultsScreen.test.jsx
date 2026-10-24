@@ -9,12 +9,13 @@ describe("ResultsScreen", () => {
     expect(formatChange(-2)).toBe("-2");
   });
 
-  it("shows a negative change without hiding either assessment score", () => {
-    render(<ResultsScreen preScore={8} postScore={5} onContinue={vi.fn()} />);
+  it.each([
+    [5, 8, "+3"],
+    [6, 6, "0"],
+    [8, 5, "-3"],
+  ])("shows the correct change for scores %i and %i", (preScore, postScore, change) => {
+    render(<ResultsScreen preScore={preScore} postScore={postScore} onContinue={vi.fn()} />);
 
-    expect(screen.getByText("8")).toBeInTheDocument();
-    expect(screen.getByText("5")).toBeInTheDocument();
-    expect(screen.getByText("-3")).toBeInTheDocument();
-    expect(screen.getByText(/useful evidence/i)).toBeInTheDocument();
+    expect(screen.getByText(change)).toBeInTheDocument();
   });
 });

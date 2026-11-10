@@ -376,10 +376,10 @@ testing packages without an extraneous-package warning.
 
 ### Production deployment verification
 
-The final commit `18c70f0cda809eac80d29787cafeea2b7c328d79` was confirmed on
-the remote `main` branch. The connected Vercel project automatically deployed
-that revision; production HTML references the final local-build asset
-`index-BWIb45fA.js`.
+The final application revision and documentation were pushed to the remote
+`main` branch, and local `main` was confirmed synchronized with it. The
+connected Vercel project automatically redeployed the final branch; production
+HTML references the final local-build asset `index-BWIb45fA.js`.
 
 Production URL: `https://cs-6460-project.vercel.app/`
 

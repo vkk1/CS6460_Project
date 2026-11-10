@@ -4,7 +4,7 @@ Audit date: November 10, 2026
 
 ## Scope
 
-This document records implementation and verification for the first twelve
+This document records implementation and verification for all fifteen
 items in the Milestone 3 completion plan. Its initial audit covered:
 
 1. establish the Milestone 3 audit record;
@@ -14,7 +14,8 @@ items in the Milestone 3 completion plan. Its initial audit covered:
 
 It now also records the educational feedback review, scoring verification,
 error-handling hardening, accessibility pass, responsive review, heuristic
-usability review, cleanup, and final local regression checks from Steps 5–12.
+usability review, cleanup, local regression checks, production deployment,
+documentation, and final acceptance review from Steps 5–15.
 
 Milestones 1 and 2 are treated as complete baselines. This audit does not add
 new product features or reopen their architecture decisions.
@@ -371,13 +372,91 @@ testing packages without an extraneous-package warning.
 | Desktop/tablet/mobile welcome rendering | Passed at 1440, 820, and 500 pixel widths |
 | Full rendered interaction walkthrough | Still pending because the computer-use native pipe is unavailable |
 
+## Steps 13–15 finalization
+
+### Production deployment verification
+
+The final commit `18c70f0cda809eac80d29787cafeea2b7c328d79` was confirmed on
+the remote `main` branch. The connected Vercel project automatically deployed
+that revision; production HTML references the final local-build asset
+`index-BWIb45fA.js`.
+
+Production URL: `https://cs-6460-project.vercel.app/`
+
+| Production check | Result |
+| --- | --- |
+| Public home page | HTTP 200 |
+| Final JavaScript asset | Present in production HTML |
+| `/api/health` | HTTP 200; `status: ok` |
+| Pre-assessment retrieval and perfect scoring | 3 questions; 9 / 9 |
+| Post-assessment retrieval and perfect scoring | 3 questions; 9 / 9 |
+| Four instructional retrieval paths | All HTTP 200 |
+| Four incorrect instructional paths | All withheld the final explanation |
+| Four corrected instructional paths | All returned the expected category and explanation |
+| Removed `/api/challenges/1` path | HTTP 404 |
+| Desktop production render | Passed at 1440 × 1000 |
+| Mobile production render | Passed at 500 × 900 |
+
+No localhost URL, CORS error, missing environment variable, missing asset, or
+backend fallback was found in the production path. FastAPI remains part of the
+working final architecture.
+
+The computer-use helper again failed its required retry/reset sequence with the
+missing native-pipe error. Therefore, the production checks above consist of
+live HTTP/API exercises and headless Edge rendering. They do not claim a manual
+incognito click-through or browser-console inspection.
+
+### Final documentation
+
+`README.md` now describes the actual final architecture, complete learner flow,
+technology, deliberate project scope, exact local setup and test commands,
+Vercel routing and deployment behavior, current production URL, Milestone 3
+status, verification evidence, and the remaining browser-control limitation.
+This audit preserves the detailed issue register, content matrix, heuristic
+review, responsive results, cleanup record, and local/production evidence.
+
+### Final acceptance review
+
+| Area | Acceptance result |
+| --- | --- |
+| Orientation, 3-question pre-assessment, 4 challenges, 3-question post-assessment, results, reflection, completion | Pass — complete flow covered by frontend interaction tests and live content/evaluation paths |
+| Syntax, runtime, and logical coverage | Pass |
+| Learning-objective alignment | Pass — documented ten-problem matrix |
+| Useful feedback and non-revealing hints | Pass — content audit and API leakage tests |
+| Decreasing scaffolding | Pass — levels 4, 3, 2, 1 and hints 2, 2, 1, 1 |
+| Novel post-assessment problems | Pass |
+| Pre-score, post-score, partial credit, and signed change | Pass — every score 0–9 plus positive/zero/negative change tests |
+| Practice retries/hints isolated from assessment scores | Pass |
+| Navigation, validation, retry, and backward assessment review | Pass |
+| Desktop, tablet, and mobile responsiveness | Pass for rendered welcome layouts and shared responsive rules; full rendered click-through remains pending |
+| Semantic labels, focus handling, visible control focus, text alternatives to color, and contrast | Pass through source and automated interaction checks |
+| Keyboard-only rendered walkthrough | Pending external browser-control availability |
+| Local frontend, FastAPI, proxy, tests, and build | Pass |
+| Public Vercel frontend, assets, FastAPI, scoring, and instructional evaluation | Pass |
+| Critical production console errors | No HTTP/API failure found; manual console inspection remains pending |
+| Accounts, database, AI generation, and arbitrary execution absent | Pass |
+| README and final architecture documentation | Pass |
+
+No critical application, scoring, content, build, dependency, or production API
+defect is known. The two remaining items are verification limitations—the
+keyboard-only rendered walkthrough and manual console inspection—not known
+learner-facing defects.
+
+Known intentional limitations:
+
+- refreshing resets the in-memory learning session;
+- reflection text is not persisted; and
+- the project has no accounts, database, analytics, AI grading, or Python code
+  execution by design.
+
 ## Current milestone conclusion
 
 The repository begins Milestone 3 from a passing, feature-complete Milestone 2
 baseline. The live local services and API-mediated learning sequence work, the
 learner-flow requirements are implemented, and the ten problems align with the
 learning objective. Scoring, response validation, focus behavior, form error
-semantics, responsive behavior, and backward assessment review now have
-stronger evidence or regression coverage. The full rendered-interaction
-portions of Steps 2, 3, 8, 9, and 12 remain explicitly limited by external
-browser-control infrastructure; they are not silently treated as complete.
+semantics, responsive behavior, backward assessment review, cleanup,
+documentation, and production deployment are complete. The keyboard-only
+rendered walkthrough and manual console inspection remain explicitly limited by
+external browser-control infrastructure; they are not silently treated as
+complete.

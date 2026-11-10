@@ -119,14 +119,16 @@ Create the production frontend build:
     cd frontend
     npm run build
 
-The current automated suites cover assessment scoring, learner-safe API
-payloads, error-category coverage, decreasing scaffolding, hints, targeted
-feedback, retries, full-flow navigation, score comparison, reflection,
-duplicate-submit prevention, API recovery, and session restart.
+The current automated suites cover every assessment score from 0 through 9,
+learner-safe and structurally validated API payloads, error-category coverage,
+decreasing scaffolding, hints, targeted feedback, retries, backward assessment
+review, full-flow navigation, score comparison, reflection, accessibility focus
+and error states, duplicate-submit prevention, API recovery, and session
+restart.
 
 ## API
 
-The main Milestone 2 endpoints are:
+The production API endpoints are:
 
     GET  /api/health
     GET  /api/assessments/{phase}
@@ -154,9 +156,9 @@ Public project URL:
 
     https://cs-6460-project.vercel.app/
 
-The Milestone 2 frontend asset, health endpoint, assessment retrieval and
-scoring, and instructional evaluation endpoints were verified at this URL on
-October 24, 2026.
+The final frontend asset, health endpoint, assessment retrieval and scoring,
+instructional retrieval and evaluation, and removal of the obsolete Milestone
+1 route were verified at this URL on November 10, 2026.
 
 If the GitHub repository is connected to Vercel, pushing the configured
 production branch triggers deployment. A manual CLI deployment can instead be
@@ -164,35 +166,45 @@ run from the repository root with an authenticated Vercel CLI:
 
     vercel --prod
 
-## Milestone 2 status
+## Final architecture
 
-Milestone 2 is feature complete in the repository:
+The React single-page application owns the current learner session, navigation,
+answers, hint use, attempts, scores, and reflection. It requests predetermined
+learner-safe content from FastAPI and submits structured choices for
+deterministic evaluation. FastAPI keeps answer keys and targeted feedback out of
+retrieval responses and never executes learner-submitted Python. Vercel serves
+the Vite build and routes same-origin `/api/*` requests to the Python function.
 
-- three-question pre-assessment and deterministic scoring;
-- four instructional challenges with decreasing scaffolding;
-- syntax, runtime, and logical error coverage;
-- predetermined hints, targeted feedback, and retry behavior;
-- three novel post-assessment questions;
-- pre-score, post-score, and score-change results;
-- reflection and completion screens;
-- clear progress and guarded navigation; and
-- responsive presentation for desktop and mobile widths.
+## Milestone 3 status
 
-Automated tests, the production build, and local frontend/API integration pass.
-The detailed evidence and pending rendered-browser checklist are recorded in
-[the Milestone 2 verification report](docs/milestone-2-verification.md).
+The Milestone 3 implementation is feature complete:
 
-## Remaining Milestone 3 work
+- the complete orientation-to-reflection learner flow is implemented;
+- all questions align with identify, explain, and correct debugging skills;
+- support decreases across the four instructional challenges;
+- assessment scoring, partial credit, and score changes are verified;
+- malformed API responses fail safely instead of reaching React components;
+- assessment answers can be reviewed without losing progress;
+- keyboard focus, form errors, hints, and reflection have explicit accessibility
+  behavior;
+- desktop, tablet, and mobile layouts were rendered and reviewed;
+- a structured heuristic usability review replaced human beta testing because
+  no learners were available; and
+- obsolete Milestone 1 compatibility code was removed.
 
-Milestone 3 should focus on:
+Final verification on November 10, 2026:
 
-- completing the rendered local and deployed browser walkthroughs;
-- beta testing with another learner;
-- fixing issues found during usability testing;
-- accessibility and keyboard review;
-- wording and content refinement;
-- responsive and visual polish;
-- deployment and console verification; and
-- final documentation cleanup.
+- 23 current-path backend tests passed;
+- 25 frontend tests across four files passed;
+- the Vite production build passed;
+- local frontend/API integration and all live scoring paths passed;
+- the current production asset and all public API paths passed; and
+- public desktop and mobile welcome layouts rendered correctly.
 
-No major learner-facing feature should need to be added in Milestone 3.
+The Windows browser-control helper was unavailable throughout final testing, so
+a fresh interactive keyboard-only production walkthrough and browser-console
+inspection could not be recorded. Automated full-flow interaction tests, live
+production endpoint exercises, and headless Edge rendering all pass, but they
+are documented as complementary evidence rather than a claim that the missing
+manual check occurred. Detailed evidence and the acceptance review are in the
+[Milestone 3 audit](docs/milestone-3-audit.md).

@@ -175,28 +175,6 @@ async function parseResponse(response, validatePayload = () => true) {
   return payload;
 }
 
-export async function fetchChallenge(challengeId, options = {}) {
-  const response = await fetch(`/api/challenges/${challengeId}`, {
-    headers: DEFAULT_HEADERS,
-    signal: options.signal,
-  });
-
-  return parseResponse(response);
-}
-
-export async function evaluateChallenge(challengeId, choiceId) {
-  const response = await fetch(`/api/challenges/${challengeId}/evaluate`, {
-    method: "POST",
-    headers: {
-      ...DEFAULT_HEADERS,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ choice_id: choiceId }),
-  });
-
-  return parseResponse(response);
-}
-
 export async function fetchAssessment(phase, options = {}) {
   const response = await fetch(`/api/assessments/${encodeURIComponent(phase)}`, {
     headers: DEFAULT_HEADERS,

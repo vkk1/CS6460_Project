@@ -4,7 +4,7 @@ Audit date: November 10, 2026
 
 ## Scope
 
-This document records implementation and verification for the first eight
+This document records implementation and verification for the first twelve
 items in the Milestone 3 completion plan. Its initial audit covered:
 
 1. establish the Milestone 3 audit record;
@@ -13,7 +13,8 @@ items in the Milestone 3 completion plan. Its initial audit covered:
 4. audit all ten problems against the learning objective.
 
 It now also records the educational feedback review, scoring verification,
-error-handling hardening, and accessibility pass from Steps 5–8.
+error-handling hardening, accessibility pass, responsive review, heuristic
+usability review, cleanup, and final local regression checks from Steps 5–12.
 
 Milestones 1 and 2 are treated as complete baselines. This audit does not add
 new product features or reopen their architecture decisions.
@@ -66,8 +67,8 @@ substitute for that manual evidence.
 | --- | --- | --- | --- | --- |
 | M3-001 | Critical verification gap | The rendered local walkthrough is blocked by unavailable browser-control infrastructure. | Native-pipe failure after the required recovery sequence. | Repeat the full walkthrough when browser control is available; do not mark Milestone 3 complete before then. |
 | M3-002 | Resolved | Successful API responses were parsed but not checked for the shape expected by React. A malformed HTTP 200 response could reach a component and cause an unusable state. | Learner-path retrieval and evaluation responses now pass explicit structural and consistency checks in `frontend/src/services/api.js`. | Resolved with regression tests during Step 7. |
-| M3-003 | Important verification gap | No current human beta-test evidence exists. | Milestone 2 records list beta testing as pending. | Run the planned small beta test and record repeated or task-blocking findings before final completion. |
-| M3-004 | Cosmetic/cleanup | Milestone 1 challenge endpoints, models, client functions, and data remain for backward compatibility and may now be dead learner-path code. | The current React flow uses only assessment and instructional endpoints. | Confirm there are no external consumers during code cleanup; retain them if compatibility is still intentional. |
+| M3-003 | Resolved by approved substitution | No human beta-test evidence exists because no learners have used the application. | The user explicitly requested a heuristic usability review instead of human testing for Step 10. | Completed the documented Nielsen-style review and implemented its three actionable findings. |
+| M3-004 | Resolved | Milestone 1 challenge endpoints, models, client functions, data, schema constants, and tests remained outside the final learner path. | The user confirmed there are no users or external consumers; repository reference searches found no current imports or calls. | Removed during Step 11; the final API exposes only health, assessment, and instructional routes. |
 
 No critical application defect was found by the automated suites, source audit,
 or live local API exercise.
@@ -281,12 +282,102 @@ evidence, not as a replacement for that pending rendered check.
 | Frontend test files | 4 passed |
 | Production frontend build | Passed |
 
+## Steps 9–12 implementation
+
+### Responsive verification
+
+The welcome screen was rendered with Microsoft Edge in headless mode at these
+representative viewport sizes:
+
+| Viewport | Result |
+| --- | --- |
+| Desktop — 1440 × 1000 | Two-column welcome layout, full progress labels, readable text, and complete primary action rendered without clipping. |
+| Tablet — 820 × 1100 | Welcome content and learning-path card stacked cleanly; controls and progress remained readable. |
+| Mobile — 500 × 900 | Single-column content, number-only progress, full-width primary action, readable copy, and intact learning-path card rendered without horizontal clipping. |
+
+The first render revealed a large outline around the entire application. The
+cause was the development Strict Mode effect invoking initial focus management
+twice. Focus tracking now compares an explicit stage/item signature, so the
+main activity receives focus only after a real learner-view transition. Repeat
+desktop and mobile captures confirmed that the initial outline was gone.
+
+The remaining learning screens share the same responsive primitives:
+
+- challenge and reflection grids collapse to one column at 840 pixels;
+- sticky code panels become normal-flow panels at that breakpoint;
+- assessment choice grids collapse from three columns to one at 620 pixels;
+- action rows stack, score cards become one column, and progress labels reduce
+  to numbered indicators at the mobile breakpoint; and
+- code blocks retain horizontal overflow scrolling.
+
+The frontend interaction suite exercises the assessment, challenge, results,
+reflection, and completion DOM at the component level. The computer-use native
+pipe remained unavailable, so a rendered interaction walkthrough beyond the
+captured welcome layouts remains pending and is not represented as complete.
+
+### Heuristic usability review
+
+Because no learners have used the application, the requested Step 10 review
+used Nielsen-style usability heuristics instead of claiming human beta-test
+evidence.
+
+| Heuristic | Finding | Action |
+| --- | --- | --- |
+| Visibility of system status | Stage progress, question/challenge counts, loading states, and submission labels make system state visible. | Retained. |
+| Match with learner expectations | Prompts use introductory Python language and ask learners to trace concrete behavior. | Retained. |
+| User control and freedom | Learners could advance through assessments but could not review an earlier answer. | Added `Previous question`; saved answers remain selected and editable. |
+| Consistency and standards | Forms consistently use fieldsets, radio choices, primary actions, and the same identify/explain/correct vocabulary. | Retained. |
+| Error prevention | Required components are checked before navigation, submissions are disabled while pending, and duplicate assessment submission is tested. | Retained. |
+| Recognition rather than recall | Code, response choices, hints, feedback, and progress remain visible in context. | Retained. |
+| Flexibility and efficiency | The short linear learning design intentionally avoids skipping required instruction; backward assessment review now supports correction without opening arbitrary navigation. | Improved without weakening sequencing. |
+| Minimalist design | Each screen contains only the current code, response task, and relevant guidance. | Retained. |
+| Error recognition and recovery | The error screen previously labeled every failure a connection problem, including malformed data. | Replaced with the accurate `Something went wrong` label while preserving retry and return-to-welcome actions. |
+| Help and guidance | Orientation explains the experience; practice hints and final explanations provide contextual help. | Retained. |
+
+No broad redesign was warranted. The three implemented findings were backward
+assessment review, accurate generic error wording, and the initial-focus fix
+found during rendered responsive inspection.
+
+### Code and dependency cleanup
+
+The user confirmed that there are no users or compatibility consumers. The
+following final-path dead code was therefore removed:
+
+- the duplicate Milestone 1 `CHALLENGES` data record;
+- `/api/challenges/{id}` retrieval and evaluation routes;
+- legacy challenge request, response, learner, and feedback models;
+- unused `fetchChallenge` and `evaluateChallenge` client functions;
+- the unused `frontend/src/data/challengeSchema.js` constants; and
+- five tests that exercised only the deleted compatibility endpoints.
+
+The health test remains, and the final assessment/instructional contracts keep
+their comprehensive coverage. `pip check` reported no broken Python
+requirements, and `npm ls --depth=0` reported the expected React, Vite, and
+testing packages without an extraneous-package warning.
+
+### Verification after Steps 9–12
+
+| Check | Result |
+| --- | --- |
+| Backend suite | 23 current-path tests passed |
+| Frontend suite | 25 tests passed across 4 files |
+| Production frontend build | Passed |
+| Python dependency check | No broken requirements |
+| Frontend dependency tree | Expected direct dependencies present |
+| Fresh local frontend and proxied health endpoint | HTTP 200 |
+| Fresh local pre/post perfect submissions | Both returned 9 / 9 |
+| Fresh local instructional incorrect/correct paths | All 4 withheld/released explanations correctly |
+| Removed Milestone 1 route | Confirmed HTTP 404 |
+| Desktop/tablet/mobile welcome rendering | Passed at 1440, 820, and 500 pixel widths |
+| Full rendered interaction walkthrough | Still pending because the computer-use native pipe is unavailable |
+
 ## Current milestone conclusion
 
 The repository begins Milestone 3 from a passing, feature-complete Milestone 2
 baseline. The live local services and API-mediated learning sequence work, the
 learner-flow requirements are implemented, and the ten problems align with the
-learning objective. Scoring, response validation, focus behavior, and form
-error semantics now have stronger regression coverage. The rendered-browser
-portions of Steps 2, 3, and 8 remain explicitly blocked by external
+learning objective. Scoring, response validation, focus behavior, form error
+semantics, responsive behavior, and backward assessment review now have
+stronger evidence or regression coverage. The full rendered-interaction
+portions of Steps 2, 3, 8, 9, and 12 remain explicitly limited by external
 browser-control infrastructure; they are not silently treated as complete.

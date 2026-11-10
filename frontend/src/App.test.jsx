@@ -144,6 +144,7 @@ describe("DebugLab milestone 2 learning screens", () => {
 
     expect(screen.getByText(/15–20 minutes/i)).toBeInTheDocument();
     expect(screen.getByText(/four guided challenges/i)).toBeInTheDocument();
+    expect(screen.getByRole("main", { name: /current learning activity/i })).not.toHaveFocus();
 
     await user.click(screen.getByRole("button", { name: /begin pre-assessment/i }));
 
@@ -169,6 +170,22 @@ describe("DebugLab milestone 2 learning screens", () => {
 
     expect(await screen.findByText(/Question 2 of 3/i)).toBeInTheDocument();
     expect(screen.queryByText(/correct|incorrect/i, { selector: ".feedback" })).not.toBeInTheDocument();
+  });
+
+  it("lets learners review an earlier assessment answer without losing it", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: /begin pre-assessment/i }));
+    await screen.findByRole("heading", { name: /pre-assessment/i });
+
+    await answerCurrentQuestion(user);
+    await user.click(screen.getByRole("button", { name: /next question/i }));
+    expect(await screen.findByText(/Question 2 of 3/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /previous question/i }));
+    expect(await screen.findByText(/Question 1 of 3/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("radio", { name: /^Correct/i })).toHaveLength(3);
+    expect(screen.getAllByRole("radio", { name: /^Correct/i }).every((radio) => radio.checked)).toBe(true);
   });
 
   it("uses the brand as a skip link without resetting learner progress", async () => {

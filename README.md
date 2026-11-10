@@ -134,9 +134,6 @@ The main Milestone 2 endpoints are:
     GET  /api/instructional-challenges/{challenge_id}
     POST /api/instructional-challenges/{challenge_id}/evaluate
 
-The original Milestone 1 challenge endpoints remain available for backward
-compatibility.
-
 ## Vercel deployment
 
 The Vercel project must use the repository root because the FastAPI function and

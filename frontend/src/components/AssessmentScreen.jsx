@@ -47,6 +47,7 @@ export default function AssessmentScreen({
   const isQuestionComplete = question.components.every(
     (component) => questionAnswers[component.dimension],
   );
+  const isFirstQuestion = currentIndex === 0;
   const isLastQuestion = currentIndex === questions.length - 1;
 
   function handleAnswer(dimension, choiceId) {
@@ -75,6 +76,12 @@ export default function AssessmentScreen({
 
     setIsSubmitting(true);
     await onComplete(buildSubmission(questions, answers));
+  }
+
+  function handlePrevious() {
+    setValidationError("");
+    onIndexChange(currentIndex - 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -138,6 +145,16 @@ export default function AssessmentScreen({
           {validationError && <p className="inline-error" id="assessment-error" role="alert">{validationError}</p>}
 
           <div className="response-actions">
+            {!isFirstQuestion && (
+              <button
+                className="button button-secondary"
+                type="button"
+                disabled={isSubmitting}
+                onClick={handlePrevious}
+              >
+                Previous question
+              </button>
+            )}
             <button className="button button-primary" type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? "Submitting…"

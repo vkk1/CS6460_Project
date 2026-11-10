@@ -109,7 +109,7 @@ function ErrorPanel({ message, onRetry, onBack }) {
   return (
     <section className="center-panel error-panel" role="alert">
       <span className="status-icon" aria-hidden="true">!</span>
-      <p className="eyebrow">Connection problem</p>
+      <p className="eyebrow">Something went wrong</p>
       <h1>We couldn’t load this step.</h1>
       <p>{message}</p>
       <div className="button-row">
@@ -149,28 +149,29 @@ function assessmentResponses(questions, answers) {
 
 function App() {
   const mainRef = useRef(null);
-  const hasRendered = useRef(false);
   const [session, dispatch] = useReducer(
     sessionReducer,
     undefined,
     createInitialSessionState,
   );
-
-  useEffect(() => {
-    if (!hasRendered.current) {
-      hasRendered.current = true;
-      return;
-    }
-
-    if (session.stage !== SESSION_STAGES.LOADING) {
-      mainRef.current?.focus({ preventScroll: true });
-    }
-  }, [
+  const viewSignature = [
     session.stage,
     session.itemIndex.pre,
     session.itemIndex.instruction,
     session.itemIndex.post,
-  ]);
+  ].join(":");
+  const previousViewSignature = useRef(viewSignature);
+
+  useEffect(() => {
+    if (previousViewSignature.current === viewSignature) {
+      return;
+    }
+    previousViewSignature.current = viewSignature;
+
+    if (session.stage !== SESSION_STAGES.LOADING) {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [session.stage, viewSignature]);
 
   function failRequest(error) {
     dispatch({

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SUPPORT_LABELS = Object.freeze({
   high: "High support",
@@ -22,6 +22,7 @@ export default function InstructionalChallengeScreen({
   onEvaluate,
   onContinue,
 }) {
+  const formRef = useRef(null);
   const [answers, setAnswers] = useState({});
   const [evaluation, setEvaluation] = useState(null);
   const [submitError, setSubmitError] = useState("");
@@ -52,6 +53,12 @@ export default function InstructionalChallengeScreen({
     );
     if (!isComplete) {
       setSubmitError("Complete every response before checking your diagnosis.");
+      const firstMissingComponent = challenge.components.find(
+        (component) => !answers[component.dimension],
+      );
+      formRef.current
+        ?.querySelector(`input[name="${challenge.id}-${firstMissingComponent.dimension}"]`)
+        ?.focus();
       return;
     }
 
@@ -97,7 +104,13 @@ export default function InstructionalChallengeScreen({
           </p>
         </article>
 
-        <form className="question-card assessment-form" onSubmit={handleSubmit} noValidate>
+        <form
+          className="question-card assessment-form"
+          aria-describedby={submitError ? "instruction-error" : undefined}
+          onSubmit={handleSubmit}
+          noValidate
+          ref={formRef}
+        >
           {challenge.components.map((component) => {
             const componentResult = evaluation?.components.find(
               (item) => item.dimension === component.dimension,
@@ -118,6 +131,7 @@ export default function InstructionalChallengeScreen({
                         name={`${challenge.id}-${component.dimension}`}
                         value={choice.id}
                         checked={answers[component.dimension] === choice.id}
+                        aria-invalid={submitError && !answers[component.dimension] ? "true" : undefined}
                         onChange={() => chooseAnswer(component.dimension, choice.id)}
                       />
                       <span>{choice.label}</span>
@@ -131,7 +145,7 @@ export default function InstructionalChallengeScreen({
             );
           })}
 
-          {submitError && <p className="inline-error" role="alert">{submitError}</p>}
+          {submitError && <p className="inline-error" id="instruction-error" role="alert">{submitError}</p>}
 
           {!isCorrect && (
             <div className="response-actions">
@@ -147,7 +161,7 @@ export default function InstructionalChallengeScreen({
           )}
 
           {visibleHintCount > 0 && (
-            <aside className="hints" aria-label="Revealed hints">
+            <aside className="hints" aria-label="Revealed hints" aria-live="polite">
               {challenge.hints.slice(0, visibleHintCount).map((hint, index) => (
                 <div className="hint" key={hint}>
                   <span>Hint {index + 1}</span>

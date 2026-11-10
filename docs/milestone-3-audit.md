@@ -4,13 +4,16 @@ Audit date: November 10, 2026
 
 ## Scope
 
-This document implements the first four items in the Milestone 3 completion
-plan:
+This document records implementation and verification for the first eight
+items in the Milestone 3 completion plan. Its initial audit covered:
 
 1. establish the Milestone 3 audit record;
 2. run and inspect the complete application locally;
 3. verify every learner-flow requirement; and
 4. audit all ten problems against the learning objective.
+
+It now also records the educational feedback review, scoring verification,
+error-handling hardening, and accessibility pass from Steps 5–8.
 
 Milestones 1 and 2 are treated as complete baselines. This audit does not add
 new product features or reopen their architecture decisions.
@@ -62,7 +65,7 @@ substitute for that manual evidence.
 | ID | Priority | Finding | Evidence | Planned disposition |
 | --- | --- | --- | --- | --- |
 | M3-001 | Critical verification gap | The rendered local walkthrough is blocked by unavailable browser-control infrastructure. | Native-pipe failure after the required recovery sequence. | Repeat the full walkthrough when browser control is available; do not mark Milestone 3 complete before then. |
-| M3-002 | Important | Successful API responses are parsed but not checked for the shape expected by React. A malformed HTTP 200 response could reach a component and cause an unusable state. | `frontend/src/services/api.js` returns parsed JSON without contract validation; `AssessmentScreen` immediately reads `questions[currentIndex]`. | Address during the Milestone 3 error-handling step with small validators, safe failure behavior, and regression tests. |
+| M3-002 | Resolved | Successful API responses were parsed but not checked for the shape expected by React. A malformed HTTP 200 response could reach a component and cause an unusable state. | Learner-path retrieval and evaluation responses now pass explicit structural and consistency checks in `frontend/src/services/api.js`. | Resolved with regression tests during Step 7. |
 | M3-003 | Important verification gap | No current human beta-test evidence exists. | Milestone 2 records list beta testing as pending. | Run the planned small beta test and record repeated or task-blocking findings before final completion. |
 | M3-004 | Cosmetic/cleanup | Milestone 1 challenge endpoints, models, client functions, and data remain for backward compatibility and may now be dead learner-path code. | The current React flow uses only assessment and instructional endpoints. | Confirm there are no external consumers during code cleanup; retain them if compatibility is still intentional. |
 
@@ -171,11 +174,119 @@ No question needs removal or revision based on this alignment audit. Wording,
 distractor, hint, and feedback refinements should be driven by the later
 rendered walkthrough and beta-test evidence.
 
-## Step 1–4 conclusion
+## Steps 5–8 implementation
+
+### Educational feedback review
+
+Every predetermined hint, distractor response, and final explanation was read
+in sequence. The review found that:
+
+- feedback identifies a productive next reasoning step instead of merely
+  labeling an answer incorrect;
+- incorrect feedback does not disclose the accepted correction;
+- two-hint challenges progress from locating the relevant line or value to a
+  more specific comparison;
+- the reduced- and minimal-support challenges retain only one conceptual hint;
+- each final explanation names the observed behavior, underlying cause, and
+  appropriate correction; and
+- all explanations are technically accurate for the displayed Python code.
+
+No content change was justified without rendered-walkthrough or beta-test
+evidence. Preserving the current wording avoids turning a preference-only edit
+into an unsupported redesign.
+
+### Scoring verification
+
+Automated scoring coverage now exercises every total from 0 through 9 for both
+the pre- and post-assessments. Each response verifies that:
+
+- the returned total equals the requested number of correct dimensions;
+- the maximum remains 9;
+- the three question subtotals add to the total; and
+- each dimension continues to contribute exactly one point.
+
+A frontend state test also proves that practice attempts and hint use leave the
+pre-score unchanged and that recording the post-score preserves both scores.
+The existing interaction test continues to verify duplicate assessment-submit
+prevention, while results-component tests cover positive, zero, and negative
+score changes.
+
+### Error-handling hardening
+
+The browser API client now validates the complete learner-path contract before
+returning a successful payload to React. Validation covers:
+
+- exactly three unique assessment questions with the expected phase and three
+  unique identify/explain/correct components;
+- assessment totals, maximum score, question subtotals, and score consistency;
+- instructional IDs, components, hints, support labels, and matching scaffold
+  levels; and
+- instructional evaluation dimensions, feedback, correctness consistency,
+  final explanations, and error categories.
+
+Malformed HTTP 200 responses now become a recoverable `ApiError` with a clear
+message instead of reaching a component in an unsafe shape. HTTP error details
+from FastAPI remain intact. Six focused API-client regression tests cover valid
+content, malformed content, inconsistent scores/support profiles, incomplete
+correct evaluations, and server errors.
+
+### Accessibility improvements and checks
+
+The implementation now:
+
+- moves programmatic focus to the current learning activity after stage and
+  item transitions, without stealing focus on the initial welcome screen;
+- focuses the first unanswered radio control after an incomplete assessment or
+  practice submission;
+- marks unanswered choices with `aria-invalid` while the associated error is
+  active;
+- links assessment and practice forms to their active error messages;
+- announces newly revealed hints through a polite live region;
+- focuses the reflection text area after empty submission, marks it invalid,
+  and retains its help/error description; and
+- keeps visible `:focus-visible` styling and reduced-motion support already
+  present in the stylesheet.
+
+Automated interaction tests verify the new focus targets, invalid states, live
+region, labeled main landmark, and reflection behavior. A static contrast check
+of the primary foreground/background pairs produced these ratios:
+
+| Pair | Contrast ratio |
+| --- | ---: |
+| Primary text / page background | 14.63:1 |
+| Muted text / page background | 4.50:1 |
+| Accent text / page background | 5.48:1 |
+| White text / accent button | 6.08:1 |
+| Code text / code background | 14.54:1 |
+| Success text / success background | 6.19:1 |
+| Guidance text / guidance background | 7.78:1 |
+| Error text / page background | 6.39:1 |
+
+These pairs meet the WCAG AA 4.5:1 threshold for normal text. Correctness and
+score changes retain explicit text and numeric values, so color is not their
+only means of communication.
+
+The rendered keyboard and accessibility-tree walkthrough remains pending. On
+November 10, 2026, the computer-use helper again failed its required retry,
+session reset, reinitialization, and final retry with the same missing native
+pipe error documented above. Automated and source-level checks are recorded as
+evidence, not as a replacement for that pending rendered check.
+
+### Verification after Steps 5–8
+
+| Check | Result |
+| --- | --- |
+| Backend suite | 28 tests passed |
+| Frontend suite | 24 tests passed |
+| Frontend test files | 4 passed |
+| Production frontend build | Passed |
+
+## Current milestone conclusion
 
 The repository begins Milestone 3 from a passing, feature-complete Milestone 2
 baseline. The live local services and API-mediated learning sequence work, the
 learner-flow requirements are implemented, and the ten problems align with the
-learning objective. The rendered-browser portion of Step 2 and the visual parts
-of Step 3 remain explicitly blocked by external browser-control infrastructure;
-they are not silently treated as complete.
+learning objective. Scoring, response validation, focus behavior, and form
+error semantics now have stronger regression coverage. The rendered-browser
+portions of Steps 2, 3, and 8 remain explicitly blocked by external
+browser-control infrastructure; they are not silently treated as complete.

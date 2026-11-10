@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const PHASE_COPY = Object.freeze({
   pre: {
@@ -38,6 +38,7 @@ export default function AssessmentScreen({
   onIndexChange,
   onComplete,
 }) {
+  const formRef = useRef(null);
   const [validationError, setValidationError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const question = questions[currentIndex];
@@ -57,6 +58,12 @@ export default function AssessmentScreen({
     event.preventDefault();
     if (!isQuestionComplete) {
       setValidationError("Complete all three parts before continuing.");
+      const firstMissingComponent = question.components.find(
+        (component) => !questionAnswers[component.dimension],
+      );
+      formRef.current
+        ?.querySelector(`input[name="${question.id}-${firstMissingComponent.dimension}"]`)
+        ?.focus();
       return;
     }
 
@@ -96,8 +103,10 @@ export default function AssessmentScreen({
 
         <form
           className="question-card assessment-form compact-assessment-form"
+          aria-describedby={validationError ? "assessment-error" : undefined}
           onSubmit={handleContinue}
           noValidate
+          ref={formRef}
         >
           {question.components.map((component) => (
             <fieldset className="response-component" key={component.dimension} disabled={isSubmitting}>
@@ -116,6 +125,7 @@ export default function AssessmentScreen({
                       name={`${question.id}-${component.dimension}`}
                       value={choice.id}
                       checked={questionAnswers[component.dimension] === choice.id}
+                      aria-invalid={validationError && !questionAnswers[component.dimension] ? "true" : undefined}
                       onChange={() => handleAnswer(component.dimension, choice.id)}
                     />
                     <span>{choice.label}</span>
@@ -125,7 +135,7 @@ export default function AssessmentScreen({
             </fieldset>
           ))}
 
-          {validationError && <p className="inline-error" role="alert">{validationError}</p>}
+          {validationError && <p className="inline-error" id="assessment-error" role="alert">{validationError}</p>}
 
           <div className="response-actions">
             <button className="button button-primary" type="submit" disabled={isSubmitting}>

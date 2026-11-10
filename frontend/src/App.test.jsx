@@ -70,11 +70,14 @@ function installSuccessfulApiMock() {
 
     if (path.includes("/api/assessments/") && options.method === "POST") {
       const phase = path.includes("/post/") ? "post" : "pre";
+      const score = phase === "pre" ? 4 : 8;
       return jsonResponse({
         phase,
-        score: phase === "pre" ? 4 : 8,
+        score,
         maximum_score: 9,
-        question_scores: [],
+        question_scores: (phase === "pre" ? [2, 1, 1] : [3, 3, 2]).map(
+          (points, index) => ({ question_id: `${phase}-${index + 1}`, points }),
+        ),
       });
     }
 
@@ -147,6 +150,7 @@ describe("DebugLab milestone 2 learning screens", () => {
     expect(await screen.findByRole("heading", { name: /pre-assessment/i })).toBeInTheDocument();
     expect(screen.getByText(/Question 1 of 3/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /hint/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("main", { name: /current learning activity/i })).toHaveFocus();
   });
 
   it("requires all three assessment dimensions without revealing feedback", async () => {
@@ -157,6 +161,8 @@ describe("DebugLab milestone 2 learning screens", () => {
 
     await user.click(screen.getByRole("button", { name: /next question/i }));
     expect(screen.getByRole("alert")).toHaveTextContent("Complete all three parts");
+    expect(screen.getAllByRole("radio")[0]).toHaveFocus();
+    expect(screen.getAllByRole("radio")[0]).toHaveAttribute("aria-invalid", "true");
 
     await answerCurrentQuestion(user, "Incorrect");
     await user.click(screen.getByRole("button", { name: /next question/i }));
@@ -185,8 +191,17 @@ describe("DebugLab milestone 2 learning screens", () => {
     await completeAssessment(user, "pre");
     await screen.findByRole("heading", { name: "Instructional challenge 1" });
 
+    await user.click(screen.getByRole("button", { name: /^check answer$/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Complete every response");
+    expect(screen.getAllByRole("radio")[0]).toHaveFocus();
+    expect(screen.getAllByRole("radio")[0]).toHaveAttribute("aria-invalid", "true");
+
     await user.click(screen.getByRole("button", { name: /reveal hint 1/i }));
     expect(screen.getByText("Challenge 1 hint 1")).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: /revealed hints/i })).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
 
     await answerCurrentQuestion(user, "Incorrect");
     await user.click(screen.getByRole("button", { name: /^check answer$/i }));
@@ -222,6 +237,8 @@ describe("DebugLab milestone 2 learning screens", () => {
 
     await user.click(screen.getByRole("button", { name: /finish debuglab/i }));
     expect(screen.getByRole("alert")).toHaveTextContent("Write a short reflection");
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
 
     await user.type(screen.getByRole("textbox"), "Tracing values one step at a time.");
     await user.click(screen.getByRole("button", { name: /finish debuglab/i }));

@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import AssessmentScreen from "./components/AssessmentScreen.jsx";
 import InstructionalChallengeScreen from "./components/InstructionalChallengeScreen.jsx";
 import ReflectionScreen from "./components/ReflectionScreen.jsx";
@@ -148,11 +148,29 @@ function assessmentResponses(questions, answers) {
 }
 
 function App() {
+  const mainRef = useRef(null);
+  const hasRendered = useRef(false);
   const [session, dispatch] = useReducer(
     sessionReducer,
     undefined,
     createInitialSessionState,
   );
+
+  useEffect(() => {
+    if (!hasRendered.current) {
+      hasRendered.current = true;
+      return;
+    }
+
+    if (session.stage !== SESSION_STAGES.LOADING) {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [
+    session.stage,
+    session.itemIndex.pre,
+    session.itemIndex.instruction,
+    session.itemIndex.post,
+  ]);
 
   function failRequest(error) {
     dispatch({
@@ -279,7 +297,13 @@ function App() {
         <Progress session={session} />
       </header>
 
-      <main id="main-content" className="app-shell" tabIndex="-1">
+      <main
+        id="main-content"
+        className="app-shell"
+        aria-label="Current learning activity"
+        ref={mainRef}
+        tabIndex="-1"
+      >
         {session.stage === SESSION_STAGES.WELCOME && <Welcome onStart={() => loadAssessment("pre")} />}
         {session.stage === SESSION_STAGES.LOADING && <LoadingPanel />}
         {session.stage === SESSION_STAGES.ERROR && (

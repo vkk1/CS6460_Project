@@ -71,6 +71,33 @@ describe("sessionReducer", () => {
     expect(state.instruction.hintsUsed[2]).toBe(2);
   });
 
+  it("keeps assessment scores independent from practice attempts and hints", () => {
+    let state = {
+      ...createInitialSessionState(),
+      scores: { pre: 6, post: null },
+    };
+
+    state = sessionReducer(state, {
+      type: SESSION_ACTIONS.INSTRUCTIONAL_ATTEMPT_RECORDED,
+      challengeId: 1,
+    });
+    state = sessionReducer(state, {
+      type: SESSION_ACTIONS.HINT_REVEALED,
+      challengeId: 1,
+      hintCount: 2,
+    });
+    state = sessionReducer(state, {
+      type: SESSION_ACTIONS.ASSESSMENT_COMPLETED,
+      phase: "post",
+      score: 8,
+      nextStage: SESSION_STAGES.RESULTS,
+    });
+
+    expect(state.scores).toEqual({ pre: 6, post: 8 });
+    expect(state.instruction.attempts[1]).toBe(1);
+    expect(state.instruction.hintsUsed[1]).toBe(2);
+  });
+
   it("does not record a completed challenge twice", () => {
     const action = {
       type: SESSION_ACTIONS.INSTRUCTIONAL_CHALLENGE_COMPLETED,

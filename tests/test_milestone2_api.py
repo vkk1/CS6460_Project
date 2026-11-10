@@ -98,6 +98,34 @@ def test_assessment_scoring_awards_partial_credit_by_dimension() -> None:
     assert [item["points"] for item in response.json()["question_scores"]] == [2, 2, 2]
 
 
+def test_every_assessment_score_from_zero_through_nine_is_reachable() -> None:
+    for phase in AssessmentPhase:
+        questions = ASSESSMENTS[phase]
+        for expected_score in range(10):
+            payload = _assessment_payload(phase, correct=False)
+            answer_index = 0
+            for question_index, question in enumerate(questions):
+                for component_index, component in enumerate(question.components):
+                    if answer_index < expected_score:
+                        payload["responses"][question_index]["answers"][component_index][
+                            "choice_id"
+                        ] = component.correct_answer
+                    answer_index += 1
+
+            response = client.post(
+                f"/api/assessments/{phase.value}/evaluate",
+                json=payload,
+            )
+
+            assert response.status_code == 200
+            result = response.json()
+            assert result["score"] == expected_score
+            assert result["maximum_score"] == 9
+            assert sum(item["points"] for item in result["question_scores"]) == (
+                expected_score
+            )
+
+
 def test_assessment_rejects_an_unknown_choice() -> None:
     payload = _assessment_payload(AssessmentPhase.PRE, correct=True)
     payload["responses"][0]["answers"][0]["choice_id"] = "not-a-choice"

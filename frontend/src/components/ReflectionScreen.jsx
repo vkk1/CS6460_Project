@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export default function ReflectionScreen({ response, onChange, onComplete }) {
+  const responseRef = useRef(null);
   const [validationError, setValidationError] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
     if (!response.trim()) {
       setValidationError("Write a short reflection before finishing.");
+      responseRef.current?.focus();
       return;
     }
     onComplete();
@@ -38,6 +40,9 @@ export default function ReflectionScreen({ response, onChange, onComplete }) {
           value={response}
           onChange={handleChange}
           aria-describedby={`reflection-help${validationError ? " reflection-error" : ""}`}
+          aria-invalid={validationError ? "true" : undefined}
+          ref={responseRef}
+          required
           rows="6"
           maxLength="1000"
         />
